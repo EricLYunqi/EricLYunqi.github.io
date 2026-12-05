@@ -14,11 +14,11 @@
 # You can create any custom variable you would like, and they will be accessible
 # in the templates via {{ site.myvariable }}.
 
-title: Yunqi Li
+title: Yunqi's Blogs
 name: Yunqi Li 李昀奇
 email: liyunqixa@gmail.com
 description: >-
-  Notes on agent, open-source software, and life as a student.
+  Notes on AI, data management, (a little bit of) math, and life as a student.
 url: "https://ericlyunqi.github.io" # the base hostname & protocol for your site, e.g. http://example.com
 github_username: EricLYunqi
 
