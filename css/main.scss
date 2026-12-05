@@ -577,6 +577,12 @@ a {
   }
 }
 
+/* Wide display formulas scroll instead of overflowing the page on mobile */
+mjx-container[display="true"] {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
 @media (max-width: 600px) {
   .site-nav .nav-links {
     gap: 1rem;
