@@ -86,133 +86,133 @@ vector<int> mpv, mpe;
 int n, m;
 
 struct Path {
-	int u, v, w;
+    int u, v, w;
 };
 Path e[N];
 
 void dfs(int root, int fat, int w) {
-	visited[root] = true;
-	fa[0][root] = make_pair(fat, w);
-	depth[root] = depth[fat] + 1;
-	for (int i = 1; i <= logN; ++i) {
-		fa[i][root].first = fa[i - 1][fa[i - 1][root].first].first;
-		fa[i][root].second = fa[i - 1][root].second + fa[i - 1][fa[i - 1][root].first].second;
-	}
-	for (const auto &p : t[root]) 
-		if (!visited[p.first])
-			dfs(p.first, root, p.second);
+    visited[root] = true;
+    fa[0][root] = make_pair(fat, w);
+    depth[root] = depth[fat] + 1;
+    for (int i = 1; i <= logN; ++i) {
+        fa[i][root].first = fa[i - 1][fa[i - 1][root].first].first;
+        fa[i][root].second = fa[i - 1][root].second + fa[i - 1][fa[i - 1][root].first].second;
+    }
+    for (const auto &p : t[root]) 
+        if (!visited[p.first])
+            dfs(p.first, root, p.second);
 }
 
 int lca(int x, int y, int &len) {
-	if (depth[x] < depth[y])
-		swap(x, y);
-	int diff = depth[x] - depth[y];
-	len = 0;
-	while (diff) {
-		int j = __builtin_ctz(diff);
-		len += fa[j][x].second;
-		x = fa[j][x].first;
-		diff &= diff - 1;
-	}
-	if (x == y)
-		return x;
-	for (int i = logN; i >= 0; --i)
-		if (fa[i][x].first != fa[i][y].first) {
-			len += (fa[i][x].second + fa[i][y].second);
-			x = fa[i][x].first, y = fa[i][y].first;
-		}
-	len += (fa[0][x].second + fa[0][y].second);
-	return fa[0][x].first;
+    if (depth[x] < depth[y])
+        swap(x, y);
+    int diff = depth[x] - depth[y];
+    len = 0;
+    while (diff) {
+        int j = __builtin_ctz(diff);
+        len += fa[j][x].second;
+        x = fa[j][x].first;
+        diff &= diff - 1;
+    }
+    if (x == y)
+        return x;
+    for (int i = logN; i >= 0; --i)
+        if (fa[i][x].first != fa[i][y].first) {
+            len += (fa[i][x].second + fa[i][y].second);
+            x = fa[i][x].first, y = fa[i][y].first;
+        }
+    len += (fa[0][x].second + fa[0][y].second);
+    return fa[0][x].first;
 }
 
 void dfs2(int root, int v) {
-	pos[root] = v;
-	oc[root] = true;
-	for (const auto &p : t[root])
-		if (!oc[p.first])
-			dfs2(p.first, v);
+    pos[root] = v;
+    oc[root] = true;
+    for (const auto &p : t[root])
+        if (!oc[p.first])
+            dfs2(p.first, v);
 }
 
 void solve(int mmax, int mpv_size, int mpe_size) {
-	vector<int> d1(mpv_size + 1, INT_MIN), d2(mpv_size + 1, INT_MIN), ampe(mpe_size, 0);
-	
-	for (int i = 0; i < m; ++i) {
-		int pu = pos[e[i].u], pv = pos[e[i].v];
-		if (pu > pv)
-			swap(pu, pv);
-		d1[pu] = max(d1[pu], e[i].w);
-		d2[pv] = max(d2[pv], e[i].w);
-	}
-	
-	int ans = INT_MAX;
-	for (int i = mpv_size - 2; i >= 0; --i)
-		d1[i] = max(d1[i + 1], d1[i]);
-	for (int i = 1; i < mpv_size; ++i)
-		d2[i] = max(d2[i - 1], d2[i]);
-	for (int i = 0; i < mpe_size; ++i) {
-		ampe[i] = max(d1[i + 1], d2[i]);
-		int cur = max(mmax - mpe[i], ampe[i]);
-		ans = min(ans, cur);
-	}
-	
-	printf("%d\n", ans == INT_MAX ? 0 : ans);
+    vector<int> d1(mpv_size + 1, INT_MIN), d2(mpv_size + 1, INT_MIN), ampe(mpe_size, 0);
+    
+    for (int i = 0; i < m; ++i) {
+        int pu = pos[e[i].u], pv = pos[e[i].v];
+        if (pu > pv)
+            swap(pu, pv);
+        d1[pu] = max(d1[pu], e[i].w);
+        d2[pv] = max(d2[pv], e[i].w);
+    }
+    
+    int ans = INT_MAX;
+    for (int i = mpv_size - 2; i >= 0; --i)
+        d1[i] = max(d1[i + 1], d1[i]);
+    for (int i = 1; i < mpv_size; ++i)
+        d2[i] = max(d2[i - 1], d2[i]);
+    for (int i = 0; i < mpe_size; ++i) {
+        ampe[i] = max(d1[i + 1], d2[i]);
+        int cur = max(mmax - mpe[i], ampe[i]);
+        ans = min(ans, cur);
+    }
+    
+    printf("%d\n", ans == INT_MAX ? 0 : ans);
 }
 
 int main() {
-	cin >> n >> m;
-	for (int i = 0; i < n - 1; ++i) {
-		int a, b, tt;
-		cin >> a >> b >> tt;
-		t[a].emplace_back(b, tt);
-		t[b].emplace_back(a, tt);
-	}
-	
-	dfs(1, 0, 0);
-	
-	pair<int, int> mp;
-	int mmax = INT_MIN, ml;
-	for (int i = 0; i < m; ++i) {
-		int x, y, len;
-		cin >> x >> y;
-		int tmp = lca(x, y, len);
-		e[i].u = x, e[i].v = y, e[i].w = len;
-		if (len > mmax) {
-			mmax = len;
-			mp = make_pair(x, y);
-			ml = tmp;
-		}
-	}
-	
-	int l = mp.first, r = mp.second;
-	while (l != ml) {
-		mpv.emplace_back(l);
-		mpe.emplace_back(fa[0][l].second);
-		oc[l] = true;
-		l = fa[0][l].first;
-	}
-	mpv.emplace_back(ml);
-	oc[ml] = true;
-	vector<int> tmpv, tmpe;
-	while (r != ml) {
-		tmpv.emplace_back(r);
-		tmpe.emplace_back(fa[0][r].second);
-		oc[r] = true;
-		r = fa[0][r].first;
-	}
-	mpv.insert(mpv.end(), tmpv.rbegin(), tmpv.rend());
-	mpe.insert(mpe.end(), tmpe.rbegin(), tmpe.rend());
-	
-	// for (const auto &v : mpv) cout << v << " ";
-	// cout << endl;
-	// for (const auto &e : mpe) cout << e << " ";
-	// cout << endl;
+    cin >> n >> m;
+    for (int i = 0; i < n - 1; ++i) {
+        int a, b, tt;
+        cin >> a >> b >> tt;
+        t[a].emplace_back(b, tt);
+        t[b].emplace_back(a, tt);
+    }
+    
+    dfs(1, 0, 0);
+    
+    pair<int, int> mp;
+    int mmax = INT_MIN, ml;
+    for (int i = 0; i < m; ++i) {
+        int x, y, len;
+        cin >> x >> y;
+        int tmp = lca(x, y, len);
+        e[i].u = x, e[i].v = y, e[i].w = len;
+        if (len > mmax) {
+            mmax = len;
+            mp = make_pair(x, y);
+            ml = tmp;
+        }
+    }
+    
+    int l = mp.first, r = mp.second;
+    while (l != ml) {
+        mpv.emplace_back(l);
+        mpe.emplace_back(fa[0][l].second);
+        oc[l] = true;
+        l = fa[0][l].first;
+    }
+    mpv.emplace_back(ml);
+    oc[ml] = true;
+    vector<int> tmpv, tmpe;
+    while (r != ml) {
+        tmpv.emplace_back(r);
+        tmpe.emplace_back(fa[0][r].second);
+        oc[r] = true;
+        r = fa[0][r].first;
+    }
+    mpv.insert(mpv.end(), tmpv.rbegin(), tmpv.rend());
+    mpe.insert(mpe.end(), tmpe.rbegin(), tmpe.rend());
+    
+    // for (const auto &v : mpv) cout << v << " ";
+    // cout << endl;
+    // for (const auto &e : mpe) cout << e << " ";
+    // cout << endl;
 
-	int mpv_size = mpv.size(), mpe_size = mpe.size();
-	for (int i = 0; i < mpv_size; ++i)
-		dfs2(mpv[i], i);
-	
-	solve(mmax, mpv_size, mpe_size);
-	return 0;
+    int mpv_size = mpv.size(), mpe_size = mpe.size();
+    for (int i = 0; i < mpv_size; ++i)
+        dfs2(mpv[i], i);
+    
+    solve(mmax, mpv_size, mpe_size);
+    return 0;
 }
 ```
 
