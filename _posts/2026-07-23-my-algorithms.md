@@ -2,7 +2,6 @@
 layout: post
 title: "刷题时经常忘的算法"
 tags: [algorithm]
-description: "记录一些刷题时常忘的算法"
 ---
 
 记录一些只要一周不写就会忘掉的算法：

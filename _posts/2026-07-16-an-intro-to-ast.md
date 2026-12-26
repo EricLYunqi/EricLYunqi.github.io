@@ -2,7 +2,6 @@
 layout: post
 title: "抽象语法树（AST）初探"
 tags: [program analysis]
-description: "使用AST分析（简单的）Python程序"
 ---
 
 在[Bolo](http://www.bolobao.ai/)项目的开发过程中，我们常常需要分析agent对数以千计的模型生成的Python文件，这便是我开始探索程序分析（Program Analyss）的契机，本文主要总结对于抽象语法树的探索。
